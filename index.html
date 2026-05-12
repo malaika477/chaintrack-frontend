@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChainTrack — Blockchain Supply Chain System</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">⛓</div>
+    Chain<span>Track</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="register.html">Register</a></li>
+    <li><a href="track.html">Track</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="register.html" class="nav-btn">+ New Product</a></li>
+  </ul>
+  <div class="network-badge">ETH-SIM · Block #<span id="blockCount">...</span></div>
+</nav>
+
+<div class="main-content">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🔗 Powered by Ethereum Blockchain Simulation</div>
+      <h1>Transparent <span>Supply Chain</span><br/>Tracking on Blockchain</h1>
+      <p>Register products, track shipments, verify authenticity — all secured on an immutable blockchain ledger. Fraud-proof. Tamper-proof. Transparent.</p>
+      <div class="hero-buttons">
+        <a href="register.html" class="btn btn-primary btn-lg">⛓ Register Product</a>
+        <a href="track.html" class="btn btn-secondary btn-lg">🔍 Track Product</a>
+        <a href="dashboard.html" class="btn btn-blue btn-lg">📊 Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-value" id="statBlocks">—</span>
+      <span class="stat-label">Blocks Mined</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="statProducts">—</span>
+      <span class="stat-label">Products Tracked</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="statTx">—</span>
+      <span class="stat-label">Transactions</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="statValid">—</span>
+      <span class="stat-label">Chain Integrity</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">// WHY CHAINTRACK</span>
+      <h2>Built for Trust. Designed for Scale.</h2>
+      <p>Every product. Every handoff. Every transaction — permanently recorded on-chain.</p>
+    </div>
+    <div class="card-grid">
+      <div class="card feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Immutable Records</h3>
+        <p>Once data is written to the blockchain, it cannot be altered or deleted. Every transaction is cryptographically secured.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Real-Time Tracking</h3>
+        <p>Track products from manufacturing to delivery. Every status update is broadcast instantly to the network.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>QR Verification</h3>
+        <p>Each product gets a unique QR code. Consumers can scan and instantly verify product authenticity and full history.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Decentralized</h3>
+        <p>No single point of failure. The blockchain network distributes data across multiple nodes for maximum reliability.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Smart Contracts</h3>
+        <p>Automated Solidity smart contracts enforce rules and execute updates without human intervention.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Fraud Prevention</h3>
+        <p>Cryptographic hashing ensures counterfeit products are detected instantly at any point in the supply chain.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <span class="section-tag">// HOW IT WORKS</span>
+      <h2>Simple. Secure. Transparent.</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🏭</div>
+        <div style="font-family:var(--font-display);font-size:2rem;color:var(--accent-green);margin-bottom:0.5rem;">01</div>
+        <h3 style="margin-bottom:0.5rem;">Manufacturer Registers</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Product data is hashed and written to the blockchain as Block #N</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🚚</div>
+        <div style="font-family:var(--font-display);font-size:2rem;color:var(--accent-blue);margin-bottom:0.5rem;">02</div>
+        <h3 style="margin-bottom:0.5rem;">Updates at Each Stage</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Distributor, customs, retailer — each adds a new verified block</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">📱</div>
+        <div style="font-family:var(--font-display);font-size:2rem;color:var(--accent-purple);margin-bottom:0.5rem;">03</div>
+        <h3 style="margin-bottom:0.5rem;">Consumer Scans QR</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">QR code reveals complete journey and verifies product authenticity</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">✅</div>
+        <div style="font-family:var(--font-display);font-size:2rem;color:var(--accent-orange);margin-bottom:0.5rem;">04</div>
+        <h3 style="margin-bottom:0.5rem;">Verified & Trusted</h3>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Cryptographic proof confirms the product is genuine and untampered</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT ACTIVITY -->
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <span class="section-tag">// LIVE FEED</span>
+      <h2>Recent Blockchain Activity</h2>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);">LATEST TRANSACTIONS</span>
+        <a href="explorer.html" class="btn btn-secondary btn-sm">View All →</a>
+      </div>
+      <div id="recentActivity" style="padding:1rem;">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading from blockchain...</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo" style="margin-bottom:0.5rem;display:inline-flex;">
+        <div class="logo-icon">⛓</div>Chain<span>Track</span>
+      </a>
+      <p>A blockchain-based supply chain tracking system. Secure, transparent, tamper-proof.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="register.html">Register Product</a></li>
+        <li><a href="track.html">Track Product</a></li>
+        <li><a href="explorer.html">Block Explorer</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Technology</h4>
+      <ul>
+        <li><a href="#">Ethereum Network</a></li>
+        <li><a href="#">Smart Contracts</a></li>
+        <li><a href="#">MongoDB Atlas</a></li>
+        <li><a href="#">Node.js + Express</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <ul>
+        <li><a href="#">University Project</a></li>
+        <li><a href="#">Documentation</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 ChainTrack · Blockchain Supply Chain System · University Final Year Project</p>
+    <p style="color:var(--accent-green);">Chain: <span id="chainValidFooter">Checking...</span></p>
+  </div>
+</footer>
+
+<script src="blockchain.js"></script>
+<script>
+async function init() {
+  try {
+    // Load stats from backend
+    const data = await getBlockchainStats();
+    const s = data.stats;
+
+    document.getElementById('blockCount').textContent    = s.totalBlocks;
+    document.getElementById('statBlocks').textContent    = s.totalBlocks;
+    document.getElementById('statProducts').textContent  = s.totalProducts;
+    document.getElementById('statTx').textContent        = s.totalTransactions;
+    document.getElementById('statValid').textContent     = s.chainValid ? '✅ 100%' : '❌ ERROR';
+    document.getElementById('chainValidFooter').textContent = s.chainValid ? '✓ VALID' : '✗ INVALID';
+
+    // Recent blocks
+    const actDiv = document.getElementById('recentActivity');
+    const blocks = data.recentBlocks || [];
+
+    if (blocks.length === 0) {
+      actDiv.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No transactions yet. <a href="register.html">Register a product!</a></p></div>';
+      return;
+    }
+
+    actDiv.innerHTML = blocks.map(block => `
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border);">
+        <div style="width:38px;height:38px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">
+          ${block.data.type === 'GENESIS' ? '⛓' : block.data.type === 'PRODUCT_REGISTERED' ? '📦' : '🔄'}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span style="font-weight:600;font-size:0.9rem;">${block.data.productName || block.data.message || 'Genesis Block'}</span>
+            <span class="badge badge-${block.data.type === 'PRODUCT_REGISTERED' ? 'green' : block.data.type === 'GENESIS' ? 'blue' : 'orange'}">${block.data.type || 'TX'}</span>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${formatHash(block.hash)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-family:var(--font-display);font-size:0.85rem;color:var(--accent-green);">#${block.index}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${timeAgo(block.timestamp)}</div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (err) {
+    document.getElementById('recentActivity').innerHTML = `
+      <div class="alert alert-error">❌ Cannot connect to backend. Make sure server is running at http://localhost:5000</div>`;
+    document.getElementById('blockCount').textContent = 'ERR';
+    console.error(err);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Track Product — ChainTrack</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><div class="logo-icon">⛓</div>Chain<span>Track</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="register.html">Register</a></li>
+    <li><a href="track.html" class="active">Track</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="register.html" class="nav-btn">+ New Product</a></li>
+  </ul>
+  <div class="network-badge">ETH-SIM · Block #<span id="blockCount">...</span></div>
+</nav>
+
+<div class="main-content">
+  <div class="page-header">
+    <h1>🔍 Track Product</h1>
+    <p>Enter a Product ID to view full blockchain history from MongoDB</p>
+  </div>
+
+  <div class="section" style="max-width:1100px;">
+
+    <!-- SEARCH -->
+    <div class="card" style="margin-bottom:2rem;">
+      <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <label class="form-label">Product ID</label>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="form-control" id="searchInput" placeholder="e.g. SCT-AB12CD34" style="padding-left:44px;" onkeypress="if(event.key==='Enter') searchProduct()"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="searchProduct()">Search Blockchain</button>
+        <button class="btn btn-secondary" onclick="clearSearch()">Clear</button>
+      </div>
+      <div id="quickLinks" style="margin-top:1rem;"></div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loadingState" style="display:none;" class="card">
+      <div class="spinner"></div>
+      <p class="loading-text">Querying blockchain database...</p>
+    </div>
+
+    <!-- RESULT -->
+    <div id="resultSection" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:2rem;margin-bottom:2rem;align-items:start;">
+
+        <div>
+          <!-- Product Card -->
+          <div class="card" style="margin-bottom:1.5rem;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">PRODUCT ID</div>
+                <div style="font-family:var(--font-display);font-size:1.4rem;color:var(--accent-green);" id="prodId">—</div>
+              </div>
+              <span id="prodStatusBadge" class="badge badge-green">ACTIVE</span>
+            </div>
+            <h2 id="prodName" style="margin-bottom:0.5rem;font-size:1.5rem;"></h2>
+            <div style="margin-bottom:1.5rem;"><span id="prodCategory" class="badge badge-blue"></span></div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;">
+              <div><div class="form-label" style="margin-bottom:4px;">Manufacturer</div><div id="prodManufacturer" style="font-weight:600;"></div></div>
+              <div><div class="form-label" style="margin-bottom:4px;">Origin</div><div id="prodOrigin"></div></div>
+              <div><div class="form-label" style="margin-bottom:4px;">Manufacture Date</div><div id="prodMfgDate"></div></div>
+              <div><div class="form-label" style="margin-bottom:4px;">Expiry Date</div><div id="prodExpiry"></div></div>
+              <div><div class="form-label" style="margin-bottom:4px;">Batch Number</div><div id="prodBatch" style="font-family:var(--font-mono);font-size:0.9rem;"></div></div>
+              <div><div class="form-label" style="margin-bottom:4px;">Current Stage</div><div id="prodStage" style="font-weight:700;"></div></div>
+            </div>
+            <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+              <div class="form-label" style="margin-bottom:4px;">Description</div>
+              <div id="prodDesc" style="color:var(--text-secondary);font-size:0.95rem;"></div>
+            </div>
+          </div>
+
+          <!-- Status tracker -->
+          <div class="card">
+            <div class="form-label" style="margin-bottom:1rem;">JOURNEY STATUS</div>
+            <div class="status-track" id="statusTrack"></div>
+          </div>
+        </div>
+
+        <!-- QR + Update -->
+        <div>
+          <div class="qr-container" style="margin-bottom:1.5rem;">
+            <div class="form-label">QR CODE</div>
+            <div class="qr-wrapper"><div id="productQr"></div></div>
+            <button class="btn btn-secondary btn-sm" onclick="downloadQR()">⬇ Download</button>
+          </div>
+
+          <div class="card">
+            <h4 style="color:var(--accent-blue);margin-bottom:1rem;font-size:0.9rem;">🔄 UPDATE STATUS</h4>
+            <div class="form-group">
+              <label class="form-label">New Stage</label>
+              <select class="form-control" id="updateStage">
+                <option value="QUALITY_CHECK">🔬 Quality Check</option>
+                <option value="WAREHOUSE">📦 Warehouse</option>
+                <option value="IN_TRANSIT">🚚 In Transit</option>
+                <option value="CUSTOMS">🛃 Customs</option>
+                <option value="DISTRIBUTION">🏪 Distribution</option>
+                <option value="RETAIL">🛒 Retail</option>
+                <option value="DELIVERED">✅ Delivered</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Handler Name</label>
+              <input type="text" class="form-control" id="updateHandler" placeholder="Company name"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Handler Role</label>
+              <select class="form-control" id="updateRole">
+                <option>Distributor</option>
+                <option>Warehouse Manager</option>
+                <option>Customs Officer</option>
+                <option>Logistics Partner</option>
+                <option>Retailer</option>
+                <option>Quality Inspector</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location</label>
+              <input type="text" class="form-control" id="updateLocation" placeholder="City, Country"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <textarea class="form-control" id="updateNotes" placeholder="Notes..." style="min-height:70px;"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="doUpdateStatus()" id="updateBtn">⛓ Write to Blockchain</button>
+            <div id="updateAlert" style="margin-top:1rem;display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TIMELINE -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+          <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);">BLOCKCHAIN TRANSACTION HISTORY — from MongoDB</span>
+        </div>
+        <div style="padding:1.5rem;">
+          <div class="timeline" id="historyTimeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty / Not Found -->
+    <div id="emptyState" class="card">
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3 style="margin-bottom:0.5rem;">No Product Loaded</h3>
+        <p>Enter a Product ID above to search the blockchain database</p>
+      </div>
+    </div>
+    <div id="notFound" style="display:none;" class="card">
+      <div class="empty-state">
+        <div class="empty-icon">❌</div>
+        <h3 style="margin-bottom:0.5rem;">Product Not Found</h3>
+        <p>No product with this ID exists in the blockchain database.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="blockchain.js"></script>
+<script>
+let currentProductId = null;
+
+async function init() {
+  try {
+    const data = await getBlockchainStats();
+    document.getElementById('blockCount').textContent = data.stats.totalBlocks;
+
+    // Quick links
+    const products = await getAllProducts({ limit: 5 });
+    if (products.products.length) {
+      document.getElementById('quickLinks').innerHTML =
+        '<div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">QUICK LINKS:</div>' +
+        '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">' +
+        products.products.map(p => `
+          <button class="btn btn-secondary btn-sm" onclick="loadProduct('${p.productId}')">
+            ${p.productName} <code style="font-size:0.75rem;">${p.productId}</code>
+          </button>`).join('') + '</div>';
+    }
+  } catch(e) { console.error(e); }
+
+  // URL param
+  const id = new URLSearchParams(window.location.search).get('id');
+  if (id) { document.getElementById('searchInput').value = id; loadProduct(id); }
+}
+
+async function searchProduct() {
+  const id = document.getElementById('searchInput').value.trim().toUpperCase();
+  if (id) loadProduct(id);
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('emptyState').style.display   = 'block';
+  document.getElementById('notFound').style.display     = 'none';
+  currentProductId = null;
+}
+
+async function loadProduct(id) {
+  document.getElementById('searchInput').value          = id;
+  document.getElementById('emptyState').style.display   = 'none';
+  document.getElementById('notFound').style.display     = 'none';
+  document.getElementById('resultSection').style.display= 'none';
+  document.getElementById('loadingState').style.display = 'block';
+  currentProductId = id;
+
+  try {
+    const data = await getProduct(id);
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'block';
+
+    const p = data.product;
+    document.getElementById('prodId').textContent          = p.productId;
+    document.getElementById('prodName').textContent        = p.productName;
+    document.getElementById('prodCategory').textContent    = p.category;
+    document.getElementById('prodManufacturer').textContent= p.manufacturer;
+    document.getElementById('prodOrigin').textContent      = p.origin;
+    document.getElementById('prodMfgDate').textContent     = p.manufactureDate;
+    document.getElementById('prodExpiry').textContent      = p.expiryDate || 'N/A';
+    document.getElementById('prodBatch').textContent       = p.batchNumber;
+    document.getElementById('prodDesc').textContent        = p.description || 'No description';
+
+    const stageEl = document.getElementById('prodStage');
+    stageEl.innerHTML    = stageIcon(p.currentStage) + ' ' + p.currentStage.replace(/_/g,' ');
+    stageEl.style.color  = stageColor(p.currentStage);
+
+    const badge = document.getElementById('prodStatusBadge');
+    badge.textContent  = p.currentStage;
+    badge.className    = 'badge badge-' + (p.currentStage === 'DELIVERED' ? 'green' : 'orange');
+
+    // Status tracker
+    const stages = ['MANUFACTURED','QUALITY_CHECK','WAREHOUSE','IN_TRANSIT','CUSTOMS','DISTRIBUTION','RETAIL','DELIVERED'];
+    const curIdx = stages.indexOf(p.currentStage);
+    document.getElementById('statusTrack').innerHTML = stages.map((s,i) => `
+      <div class="status-step ${i < curIdx ? 'done' : i === curIdx ? 'current' : ''}">
+        <div class="step-icon">${stageIcon(s)}</div>
+        <div class="step-label">${s.replace(/_/g,' ')}</div>
+      </div>`).join('');
+
+    // QR
+    document.getElementById('productQr').innerHTML = '';
+    new QRCode(document.getElementById('productQr'), {
+      text: window.location.href.split('?')[0] + '?id=' + id,
+      width: 160, height: 160,
+      colorDark: '#00ff88', colorLight: '#040810'
+    });
+
+    // Timeline from blockchain history
+    const blocks = data.blockchainHistory || [];
+    document.getElementById('historyTimeline').innerHTML = blocks.map((block, idx) => `
+      <div class="timeline-item">
+        <div class="timeline-dot">${stageIcon(block.data.stage)}</div>
+        <div class="timeline-content">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <strong>${block.data.type === 'PRODUCT_REGISTERED' ? '📦 Product Registered' : '🔄 Status Updated'}</strong>
+              <span class="badge badge-${idx === 0 ? 'green' : 'orange'}" style="font-size:0.7rem;">${block.data.stage}</span>
+            </div>
+            <span class="badge badge-blue">#Block ${block.index}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin-bottom:0.75rem;">
+            ${block.data.type === 'PRODUCT_REGISTERED' ? `
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">MANUFACTURER</span><br/><strong>${block.data.manufacturer}</strong></div>
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">ORIGIN</span><br/><strong>${block.data.origin}</strong></div>
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">BATCH</span><br/><strong style="font-family:var(--font-mono);">${block.data.batchNumber}</strong></div>
+            ` : `
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">HANDLER</span><br/><strong>${block.data.handler||'—'}</strong></div>
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">ROLE</span><br/><strong>${block.data.handlerRole||'—'}</strong></div>
+              <div><span style="color:var(--text-muted);font-size:0.8rem;">LOCATION</span><br/><strong>${block.data.location||'—'}</strong></div>
+            `}
+          </div>
+          ${block.data.notes ? `<p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:0.75rem;">💬 ${block.data.notes}</p>` : ''}
+          <div style="background:var(--bg-secondary);border-radius:8px;padding:0.75rem;font-family:var(--font-mono);font-size:0.75rem;">
+            <div style="margin-bottom:4px;"><span style="color:var(--text-muted);">TX HASH: </span><span style="color:var(--accent-blue);">${formatHash(block.hash)}</span></div>
+            <div style="margin-bottom:4px;"><span style="color:var(--text-muted);">PREV: </span><span style="color:var(--text-muted);">${formatHash(block.previousHash)}</span></div>
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+              ${block.data.gasUsed ? `<span><span style="color:var(--text-muted);">GAS: </span><span style="color:var(--accent-orange);">${block.data.gasUsed}</span></span>` : ''}
+              ${block.data.blockConfirmations ? `<span><span style="color:var(--text-muted);">CONFIRMS: </span><span style="color:var(--accent-green);">${block.data.blockConfirmations}</span></span>` : ''}
+              <span><span style="color:var(--text-muted);">TIME: </span>${new Date(block.timestamp).toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch(err) {
+    document.getElementById('loadingState').style.display = 'none';
+    if (err.message.includes('not found') || err.message.includes('404')) {
+      document.getElementById('notFound').style.display = 'block';
+    } else {
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('emptyState').innerHTML = `<div class="alert alert-error">❌ Error: ${err.message}</div>`;
+    }
+  }
+}
+
+async function doUpdateStatus() {
+  if (!currentProductId) return;
+  const btn = document.getElementById('updateBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mining...';
+
+  try {
+    const result = await updateProductStatus(currentProductId, {
+      stage:       document.getElementById('updateStage').value,
+      handler:     document.getElementById('updateHandler').value,
+      handlerRole: document.getElementById('updateRole').value,
+      location:    document.getElementById('updateLocation').value,
+      notes:       document.getElementById('updateNotes').value
+    });
+
+    const alertEl = document.getElementById('updateAlert');
+    alertEl.style.display = 'block';
+    alertEl.className     = 'alert alert-success';
+    alertEl.innerHTML     = `✅ Block #${result.blockIndex} mined! Hash: <code style="font-size:0.75rem;">${formatHash(result.blockHash)}</code>`;
+
+    document.getElementById('blockCount').textContent = result.blockIndex + 1;
+    setTimeout(() => loadProduct(currentProductId), 800);
+
+  } catch(err) {
+    const alertEl = document.getElementById('updateAlert');
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-error';
+    alertEl.innerHTML = '❌ Update failed: ' + err.message;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⛓ Write to Blockchain';
+}
+
+function downloadQR() {
+  const canvas = document.querySelector('#productQr canvas');
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = 'QR-' + currentProductId + '.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+init();
+</script>
+</body>
+</html>

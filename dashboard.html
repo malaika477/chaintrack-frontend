@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — ChainTrack</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><div class="logo-icon">⛓</div>Chain<span>Track</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+    <li><a href="register.html">Register</a></li>
+    <li><a href="track.html">Track</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="register.html" class="nav-btn">+ New Product</a></li>
+  </ul>
+  <div class="network-badge">ETH-SIM · Block #<span id="blockCount">...</span></div>
+</nav>
+
+<div class="main-content">
+  <div class="page-header">
+    <h1>📊 Dashboard</h1>
+    <p>Supply Chain Overview — All registered products and blockchain activity</p>
+  </div>
+
+  <div class="section">
+
+    <!-- KPI CARDS -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;margin-bottom:2rem;">
+      <div class="card" style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">⛓</div>
+        <div style="font-family:var(--font-display);font-size:2.2rem;color:var(--accent-green);" id="kpiBlocks">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Total Blocks</div>
+      </div>
+      <div class="card" style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">📦</div>
+        <div style="font-family:var(--font-display);font-size:2.2rem;color:var(--accent-blue);" id="kpiProducts">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Products Tracked</div>
+      </div>
+      <div class="card" style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">🔄</div>
+        <div style="font-family:var(--font-display);font-size:2.2rem;color:var(--accent-orange);" id="kpiTx">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Transactions</div>
+      </div>
+      <div class="card" style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">✅</div>
+        <div style="font-family:var(--font-display);font-size:2.2rem;color:var(--accent-green);" id="kpiDelivered">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Delivered</div>
+      </div>
+      <div class="card" style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">🛡️</div>
+        <div style="font-family:var(--font-display);font-size:2.2rem;" id="kpiValidity">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Chain Integrity</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:2rem;align-items:start;">
+
+      <!-- PRODUCTS TABLE -->
+      <div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);">ALL PRODUCTS</span>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <input type="text" class="form-control" id="filterInput" placeholder="Search..." style="width:160px;padding:6px 12px;font-size:0.85rem;" oninput="loadProducts()"/>
+              <select class="form-control" id="filterStage" style="width:150px;padding:6px 12px;font-size:0.85rem;" onchange="loadProducts()">
+                <option value="">All Stages</option>
+                <option>MANUFACTURED</option>
+                <option>QUALITY_CHECK</option>
+                <option>WAREHOUSE</option>
+                <option>IN_TRANSIT</option>
+                <option>CUSTOMS</option>
+                <option>DISTRIBUTION</option>
+                <option>RETAIL</option>
+                <option>DELIVERED</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Product ID</th><th>Name</th><th>Category</th><th>Manufacturer</th><th>Stage</th><th>Updated</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <tr><td colspan="7"><div class="spinner" style="margin:2rem auto;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div>
+        <div class="card" style="margin-bottom:1.5rem;background:rgba(0,255,136,0.03);border-color:rgba(0,255,136,0.2);">
+          <h4 style="color:var(--accent-green);font-size:0.85rem;margin-bottom:1rem;">⛓ CHAIN INFO</h4>
+          <div style="font-family:var(--font-mono);font-size:0.8rem;" id="chainInfo">
+            <div style="text-align:center;color:var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h4 style="color:var(--accent-blue);font-size:0.85rem;margin-bottom:1rem;">📊 BY CATEGORY</h4>
+          <div id="categoryBreakdown"><div style="color:var(--text-muted);font-size:0.85rem;">Loading...</div></div>
+        </div>
+        <div class="card">
+          <h4 style="color:var(--accent-orange);font-size:0.85rem;margin-bottom:1rem;">🚦 BY STAGE</h4>
+          <div id="stageBreakdown"><div style="color:var(--text-muted);font-size:0.85rem;">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;text-align:center;">
+      <button class="btn btn-danger btn-sm" onclick="doReset()" style="opacity:0.6;">⚠️ Reset Blockchain (Dev Only)</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="blockchain.js"></script>
+<script>
+async function init() {
+  try {
+    const data = await getBlockchainStats();
+    const s = data.stats;
+
+    document.getElementById('blockCount').textContent  = s.totalBlocks;
+    document.getElementById('kpiBlocks').textContent   = s.totalBlocks;
+    document.getElementById('kpiProducts').textContent = s.totalProducts;
+    document.getElementById('kpiTx').textContent       = s.totalTransactions;
+    document.getElementById('kpiDelivered').textContent = s.deliveredProducts;
+
+    const kv = document.getElementById('kpiValidity');
+    kv.textContent = s.chainValid ? '✓' : '✗';
+    kv.style.color = s.chainValid ? 'var(--accent-green)' : '#ff4444';
+
+    // Chain info sidebar
+    const recentBlock = data.recentBlocks[0];
+    document.getElementById('chainInfo').innerHTML = `
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted);">Network</span><span style="color:var(--accent-green);">ETH-SIM v1.0</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted);">Database</span><span style="color:var(--accent-blue);">MongoDB Atlas</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted);">Chain Valid</span><span style="color:${s.chainValid ? 'var(--accent-green)' : '#ff4444'};">${s.chainValid ? '✓ TRUE' : '✗ FALSE'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted);">Latest Block</span><span style="color:var(--accent-blue);">${recentBlock ? formatHash(recentBlock.hash) : '—'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;"><span style="color:var(--text-muted);">Consensus</span><span style="color:var(--accent-orange);">PoW Simulated</span></div>
+    `;
+
+    renderCategoryBreakdown(s.categoryBreakdown || []);
+    renderStageBreakdown(s.stageBreakdown || []);
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('chainInfo').innerHTML = '<div class="alert alert-error">❌ Backend offline</div>';
+  }
+
+  loadProducts();
+}
+
+async function loadProducts() {
+  const search = document.getElementById('filterInput').value;
+  const stage  = document.getElementById('filterStage').value;
+  const tbody  = document.getElementById('productsTableBody');
+
+  try {
+    const data = await getAllProducts({ search, stage });
+    if (!data.products.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📭</div><p>No products found. <a href="register.html">Register one!</a></p></div></td></tr>`;
+      return;
+    }
+
+    const colors = { DELIVERED:'green', IN_TRANSIT:'orange', RETAIL:'pink', MANUFACTURED:'blue', QUALITY_CHECK:'blue', WAREHOUSE:'orange', CUSTOMS:'purple', DISTRIBUTION:'blue' };
+
+    tbody.innerHTML = data.products.map(p => `
+      <tr>
+        <td><code style="font-family:var(--font-mono);color:var(--accent-green);font-size:0.8rem;">${p.productId}</code></td>
+        <td style="font-weight:600;">${p.productName}</td>
+        <td><span class="badge badge-blue" style="font-size:0.7rem;">${p.category}</span></td>
+        <td style="color:var(--text-secondary);font-size:0.9rem;">${p.manufacturer}</td>
+        <td><span class="badge badge-${colors[p.currentStage]||'orange'}" style="font-size:0.7rem;">${stageIcon(p.currentStage)} ${p.currentStage.replace(/_/g,' ')}</span></td>
+        <td style="font-size:0.85rem;color:var(--text-muted);">${timeAgo(p.updatedAt)}</td>
+        <td>
+          <div style="display:flex;gap:0.5rem;">
+            <a href="track.html?id=${p.productId}" class="btn btn-secondary btn-sm">🔍</a>
+            <button class="btn btn-blue btn-sm" onclick="navigator.clipboard.writeText('${p.productId}')">📋</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="alert alert-error" style="margin:1rem;">❌ Failed to load products</div></td></tr>';
+  }
+}
+
+function renderCategoryBreakdown(cats) {
+  const total = cats.reduce((s,c) => s + c.count, 0) || 1;
+  const colors = ['var(--accent-green)','var(--accent-blue)','var(--accent-orange)','var(--accent-purple)','var(--accent-pink)'];
+  document.getElementById('categoryBreakdown').innerHTML = cats.length
+    ? cats.map((c,i) => `
+        <div style="margin-bottom:0.75rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span>${c._id}</span>
+            <span style="color:${colors[i%colors.length]};font-family:var(--font-mono);">${c.count}</span>
+          </div>
+          <div style="background:var(--bg-secondary);border-radius:4px;height:6px;overflow:hidden;">
+            <div style="width:${(c.count/total*100).toFixed(0)}%;height:100%;background:${colors[i%colors.length]};border-radius:4px;"></div>
+          </div>
+        </div>`)
+      .join('')
+    : '<p style="color:var(--text-muted);font-size:0.85rem;">No data yet</p>';
+}
+
+function renderStageBreakdown(stages) {
+  const total = stages.reduce((s,c) => s + c.count, 0) || 1;
+  document.getElementById('stageBreakdown').innerHTML = stages.length
+    ? stages.map(s => `
+        <div style="margin-bottom:0.75rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span>${stageIcon(s._id)} ${s._id.replace(/_/g,' ')}</span>
+            <span style="color:${stageColor(s._id)};font-family:var(--font-mono);">${s.count}</span>
+          </div>
+          <div style="background:var(--bg-secondary);border-radius:4px;height:6px;overflow:hidden;">
+            <div style="width:${(s.count/total*100).toFixed(0)}%;height:100%;background:${stageColor(s._id)};border-radius:4px;"></div>
+          </div>
+        </div>`)
+      .join('')
+    : '<p style="color:var(--text-muted);font-size:0.85rem;">No data yet</p>';
+}
+
+async function doReset() {
+  if (confirm('⚠️ This will delete ALL blockchain data from MongoDB. Are you sure?')) {
+    await resetBlockchain();
+    location.reload();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

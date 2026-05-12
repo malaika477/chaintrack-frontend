@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register Product — ChainTrack</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><div class="logo-icon">⛓</div>Chain<span>Track</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="register.html" class="active">Register</a></li>
+    <li><a href="track.html">Track</a></li>
+    <li><a href="explorer.html">Explorer</a></li>
+    <li><a href="register.html" class="nav-btn">+ New Product</a></li>
+  </ul>
+  <div class="network-badge">ETH-SIM · Block #<span id="blockCount">...</span></div>
+</nav>
+
+<div class="main-content">
+  <div class="page-header">
+    <h1>📦 Register New Product</h1>
+    <p>Write product data permanently to the blockchain + MongoDB</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>✅ Product Registered on Blockchain!</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="alert alert-success">
+          🔒 Transaction confirmed and written to block <strong id="modalBlockNum">#0</strong>
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <div class="form-label">Product ID</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <code id="modalProductId" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--accent-green);background:var(--bg-secondary);padding:8px 14px;border-radius:6px;flex:1;"></code>
+            <button class="copy-btn" onclick="copyProductId()">Copy</button>
+          </div>
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <div class="form-label">Transaction Hash</div>
+          <code id="modalTxHash" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-blue);word-break:break-all;display:block;background:var(--bg-secondary);padding:8px 14px;border-radius:6px;"></code>
+        </div>
+        <div class="qr-container" style="margin-bottom:1.5rem;">
+          <div class="form-label">Product QR Code</div>
+          <div class="qr-wrapper"><div id="qrcode"></div></div>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Scan to view product history & verify authenticity</p>
+          <button class="btn btn-secondary btn-sm" onclick="downloadQR()">⬇ Download QR Code</button>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <a id="viewProductBtn" href="#" class="btn btn-primary">🔍 View Product History</a>
+          <button class="btn btn-secondary" onclick="closeModal();document.getElementById('registerForm').reset();generateWallet();">+ Register Another</button>
+          <a href="dashboard.html" class="btn btn-blue">📊 Go to Dashboard</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:2rem;align-items:start;">
+
+      <!-- FORM -->
+      <div class="card">
+        <h3 style="margin-bottom:1.5rem;color:var(--accent-green);">Product Information</h3>
+        <div id="formAlert" style="display:none;"></div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input type="text" class="form-control" id="productName" placeholder="e.g. Organic Green Tea 500g" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-control" id="category" required>
+                <option value="">Select category...</option>
+                <option>Food & Beverage</option>
+                <option>Pharmaceutical</option>
+                <option>Electronics</option>
+                <option>Clothing & Textiles</option>
+                <option>Automotive Parts</option>
+                <option>Chemical</option>
+                <option>Cosmetics</option>
+                <option>Agriculture</option>
+                <option>Luxury Goods</option>
+                <option>Medical Equipment</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Batch Number *</label>
+              <input type="text" class="form-control" id="batchNumber" placeholder="e.g. BT-2025-001" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Manufacturer Name *</label>
+            <input type="text" class="form-control" id="manufacturer" placeholder="e.g. PureLeaf Industries Ltd." required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Country of Origin *</label>
+            <input type="text" class="form-control" id="origin" placeholder="e.g. Lahore, Pakistan" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Manufacture Date *</label>
+              <input type="date" class="form-control" id="manufactureDate" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expiry Date (optional)</label>
+              <input type="date" class="form-control" id="expiryDate"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Product Description</label>
+            <textarea class="form-control" id="description" placeholder="Brief description of the product..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Manufacturer Wallet (auto-generated)</label>
+            <input type="text" class="form-control" id="walletAddress" readonly style="opacity:0.7;font-family:var(--font-mono);font-size:0.8rem;"/>
+          </div>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="submitBtn">⛓ Register on Blockchain</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('registerForm').reset();generateWallet();">↺ Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <h4 style="color:var(--accent-green);margin-bottom:1rem;font-size:0.9rem;">⛓ WHAT HAPPENS</h4>
+          <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.9;">
+            <p>1. Form data sent to Node.js server</p>
+            <p>2. Hash computed server-side</p>
+            <p>3. New block saved to MongoDB</p>
+            <p>4. Product saved to MongoDB</p>
+            <p>5. Unique Product ID returned</p>
+            <p>6. QR code generated for you</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem;background:rgba(0,255,136,0.05);border-color:rgba(0,255,136,0.2);">
+          <h4 style="color:var(--accent-green);margin-bottom:1rem;font-size:0.9rem;">📊 NETWORK STATUS</h4>
+          <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Network</span><span style="color:var(--accent-green);">ETH-SIM</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Database</span><span style="color:var(--accent-blue);" id="dbStatus">Checking...</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Current Block</span><span style="color:var(--accent-blue);" id="currentBlock">—</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Gas Price</span><span style="color:var(--accent-orange);">25 Gwei</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="color:var(--accent-blue);margin-bottom:1rem;font-size:0.9rem;">⚠️ IMPORTANT</h4>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.7;">Once registered, product data <strong style="color:var(--text-primary);">cannot be modified</strong>. Only status updates can be appended as new blocks.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TABLE -->
+    <div class="card" style="margin-top:2rem;padding:0;overflow:hidden;">
+      <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);">RECENT REGISTRATIONS</span>
+        <a href="dashboard.html" class="btn btn-secondary btn-sm">View All</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Product ID</th><th>Name</th><th>Category</th><th>Manufacturer</th><th>Block</th><th>Action</th></tr>
+          </thead>
+          <tbody id="recentTableBody">
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="blockchain.js"></script>
+<script>
+let currentProductId = null;
+
+async function init() {
+  generateWallet();
+  document.getElementById('manufactureDate').value = new Date().toISOString().split('T')[0];
+  try {
+    const data = await getBlockchainStats();
+    document.getElementById('blockCount').textContent  = data.stats.totalBlocks;
+    document.getElementById('currentBlock').textContent = '#' + data.stats.totalBlocks;
+    document.getElementById('dbStatus').textContent    = '✓ Connected';
+    document.getElementById('dbStatus').style.color   = 'var(--accent-green)';
+    loadRecentTable();
+  } catch(e) {
+    document.getElementById('dbStatus').textContent  = '✗ Offline';
+    document.getElementById('dbStatus').style.color = '#ff4444';
+  }
+}
+
+function generateWallet() {
+  const chars = '0123456789abcdef';
+  let w = '0x';
+  for (let i = 0; i < 40; i++) w += chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('walletAddress').value = w;
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mining Block...';
+  hideAlert();
+
+  const formData = {
+    productName:     document.getElementById('productName').value.trim(),
+    category:        document.getElementById('category').value,
+    manufacturer:    document.getElementById('manufacturer').value.trim(),
+    origin:          document.getElementById('origin').value.trim(),
+    batchNumber:     document.getElementById('batchNumber').value.trim(),
+    manufactureDate: document.getElementById('manufactureDate').value,
+    expiryDate:      document.getElementById('expiryDate').value || null,
+    description:     document.getElementById('description').value.trim()
+  };
+
+  try {
+    const result = await registerProduct(formData);
+    currentProductId = result.productId;
+
+    document.getElementById('modalProductId').textContent = result.productId;
+    document.getElementById('modalBlockNum').textContent  = '#' + result.blockIndex;
+    document.getElementById('modalTxHash').textContent    = result.blockHash;
+    document.getElementById('viewProductBtn').href        = 'track.html?id=' + result.productId;
+
+    // Generate QR
+    document.getElementById('qrcode').innerHTML = '';
+    new QRCode(document.getElementById('qrcode'), {
+      text: window.location.origin + '/track.html?id=' + result.productId,
+      width: 160, height: 160,
+      colorDark: '#00ff88', colorLight: '#040810'
+    });
+
+    document.getElementById('successModal').classList.add('active');
+    document.getElementById('blockCount').textContent = result.blockIndex + 1;
+    loadRecentTable();
+
+  } catch(err) {
+    showAlert('error', '❌ Registration failed: ' + err.message);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⛓ Register on Blockchain';
+}
+
+async function loadRecentTable() {
+  try {
+    const data = await getAllProducts({ limit: 6 });
+    const tbody = document.getElementById('recentTableBody');
+    if (!data.products.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">No products yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.products.map(p => `
+      <tr>
+        <td><code style="font-family:var(--font-mono);color:var(--accent-green);font-size:0.8rem;">${p.productId}</code></td>
+        <td>${p.productName}</td>
+        <td><span class="badge badge-blue">${p.category}</span></td>
+        <td style="color:var(--text-secondary);">${p.manufacturer}</td>
+        <td><span class="badge badge-orange">#${p.registrationBlockIndex}</span></td>
+        <td><a href="track.html?id=${p.productId}" class="btn btn-secondary btn-sm">🔍 Track</a></td>
+      </tr>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+function closeModal() { document.getElementById('successModal').classList.remove('active'); }
+function copyProductId() {
+  navigator.clipboard.writeText(document.getElementById('modalProductId').textContent);
+  event.target.textContent = 'Copied!';
+  setTimeout(() => event.target.textContent = 'Copy', 2000);
+}
+function downloadQR() {
+  const canvas = document.querySelector('#qrcode canvas');
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = 'QR-' + currentProductId + '.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+function showAlert(type, msg) {
+  const el = document.getElementById('formAlert');
+  el.style.display = 'block';
+  el.className = 'alert alert-' + type;
+  el.innerHTML = msg;
+}
+function hideAlert() {
+  document.getElementById('formAlert').style.display = 'none';
+}
+
+document.getElementById('successModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+init();
+</script>
+</body>
+</html>

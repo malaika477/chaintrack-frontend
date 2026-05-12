@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Block Explorer — ChainTrack</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><div class="logo-icon">⛓</div>Chain<span>Track</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="register.html">Register</a></li>
+    <li><a href="track.html">Track</a></li>
+    <li><a href="explorer.html" class="active">Explorer</a></li>
+    <li><a href="register.html" class="nav-btn">+ New Product</a></li>
+  </ul>
+  <div class="network-badge">ETH-SIM · Block #<span id="blockCount">...</span></div>
+</nav>
+
+<div class="main-content">
+  <div class="page-header">
+    <h1>🔗 Block Explorer</h1>
+    <p>Inspect every block and transaction stored in MongoDB</p>
+  </div>
+
+  <div class="section" style="max-width:1100px;">
+
+    <!-- Summary -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;">
+      <div class="card" style="padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--accent-green);" id="expBlocks">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">Blocks</div>
+      </div>
+      <div class="card" style="padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--accent-blue);" id="expTx">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">Transactions</div>
+      </div>
+      <div class="card" style="padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:1.8rem;color:var(--accent-orange);" id="expProducts">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">Products</div>
+      </div>
+      <div class="card" style="padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:1.8rem;" id="expValid">—</div>
+        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">Chain Valid</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card" style="margin-bottom:2rem;padding:1.25rem;">
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;">
+          <label class="form-label">Search</label>
+          <input type="text" class="form-control" id="explorerSearch" placeholder="Search hash, product name..." oninput="loadBlocks()"/>
+        </div>
+        <div>
+          <label class="form-label">Filter Type</label>
+          <select class="form-control" id="explorerFilter" onchange="loadBlocks()">
+            <option value="">All Transactions</option>
+            <option value="GENESIS">Genesis</option>
+            <option value="PRODUCT_REGISTERED">Registrations</option>
+            <option value="STATUS_UPDATE">Status Updates</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Per Page</label>
+          <select class="form-control" id="explorerLimit" onchange="loadBlocks()">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block List -->
+    <div id="blockList">
+      <div class="spinner"></div>
+      <p class="loading-text">Loading blocks from MongoDB...</p>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" style="display:flex;justify-content:center;gap:0.5rem;margin-top:2rem;flex-wrap:wrap;"></div>
+
+    <!-- Block Detail Modal -->
+    <div class="modal-overlay" id="blockModal">
+      <div class="modal" style="max-width:700px;">
+        <div class="modal-header">
+          <h3>🔍 Block Detail</h3>
+          <button class="modal-close" onclick="document.getElementById('blockModal').classList.remove('active')">✕</button>
+        </div>
+        <div id="blockModalContent"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="blockchain.js"></script>
+<script>
+let currentPage = 1;
+let allBlocks = [];
+
+async function init() {
+  try {
+    const data = await getBlockchainStats();
+    const s = data.stats;
+    document.getElementById('blockCount').textContent  = s.totalBlocks;
+    document.getElementById('expBlocks').textContent   = s.totalBlocks;
+    document.getElementById('expTx').textContent       = s.totalTransactions;
+    document.getElementById('expProducts').textContent = s.totalProducts;
+    const validEl = document.getElementById('expValid');
+    validEl.textContent = s.chainValid ? '✓' : '✗';
+    validEl.style.color = s.chainValid ? 'var(--accent-green)' : '#ff4444';
+  } catch(e) { console.error(e); }
+
+  loadBlocks();
+}
+
+async function loadBlocks() {
+  const limit = parseInt(document.getElementById('explorerLimit').value);
+  document.getElementById('blockList').innerHTML = '<div class="spinner"></div><p class="loading-text">Loading...</p>';
+
+  try {
+    const data = await getChain(currentPage, limit);
+    allBlocks = data.chain;
+    renderBlocks(allBlocks);
+    renderPagination(data.pages);
+  } catch(e) {
+    document.getElementById('blockList').innerHTML = `<div class="alert alert-error">❌ Failed to load: ${e.message}</div>`;
+  }
+}
+
+function renderBlocks(blocks) {
+  const search    = document.getElementById('explorerSearch').value.toLowerCase();
+  const typeFilter = document.getElementById('explorerFilter').value;
+
+  let filtered = blocks;
+  if (typeFilter) filtered = filtered.filter(b => b.data.type === typeFilter);
+  if (search)     filtered = filtered.filter(b =>
+    b.hash.toLowerCase().includes(search) ||
+    (b.data.productName||'').toLowerCase().includes(search) ||
+    (b.data.productId||'').toLowerCase().includes(search) ||
+    (b.data.manufacturer||'').toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    document.getElementById('blockList').innerHTML = '<div class="card"><div class="empty-state"><div class="empty-icon">🔍</div><p>No blocks match your search</p></div></div>';
+    return;
+  }
+
+  const typeColors = { GENESIS:'blue', PRODUCT_REGISTERED:'green', STATUS_UPDATE:'orange' };
+
+  document.getElementById('blockList').innerHTML = filtered.map(block => `
+    <div class="block-card" onclick="openBlockModal('${block._id || block.index}')" style="cursor:pointer;margin-bottom:1rem;">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span class="block-number">Block #${block.index}</span>
+          <span class="badge badge-${typeColors[block.data.type]||'blue'}">${block.data.type||'TX'}</span>
+          ${block.data.productId ? `<span class="badge badge-purple" style="font-size:0.7rem;">${block.data.productId}</span>` : ''}
+        </div>
+        <span class="block-time">${new Date(block.timestamp).toLocaleString()}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.75rem;margin-bottom:0.75rem;">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;">BLOCK HASH</div>
+          <div class="block-hash">${block.hash}</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;">PREVIOUS HASH</div>
+          <div class="block-hash" style="color:var(--text-muted);">${block.previousHash}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);">
+        ${block.data.productName ? `<span>📦 <strong style="color:var(--text-primary);">${block.data.productName}</strong></span>` : ''}
+        ${block.data.manufacturer ? `<span>🏭 ${block.data.manufacturer}</span>` : ''}
+        ${block.data.stage ? `<span>📍 ${stageIcon(block.data.stage)} ${block.data.stage}</span>` : ''}
+        ${block.data.gasUsed ? `<span>⛽ ${block.data.gasUsed} gas</span>` : ''}
+        <span>🔑 Nonce: ${block.nonce||0}</span>
+      </div>
+      <div style="text-align:right;margin-top:0.5rem;">
+        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-green);">Click to inspect →</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPagination(totalPages) {
+  const pag = document.getElementById('pagination');
+  if (totalPages <= 1) { pag.innerHTML = ''; return; }
+  pag.innerHTML = Array.from({length: totalPages}, (_, i) => i+1).map(p => `
+    <button class="btn ${p === currentPage ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="goToPage(${p})">${p}</button>
+  `).join('');
+}
+
+function goToPage(p) {
+  currentPage = p;
+  loadBlocks();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openBlockModal(identifier) {
+  const block = allBlocks.find(b => b.index === parseInt(identifier) || b._id === identifier);
+  if (!block) return;
+
+  document.getElementById('blockModalContent').innerHTML = `
+    <div style="font-family:var(--font-mono);font-size:0.85rem;">
+      <div style="display:grid;gap:0.75rem;margin-bottom:1.5rem;">
+        <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;">
+          <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">BLOCK INDEX</div>
+          <div style="font-family:var(--font-display);font-size:1.5rem;color:var(--accent-green);">#${block.index}</div>
+        </div>
+        <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;word-break:break-all;">
+          <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">BLOCK HASH</div>
+          <div style="color:var(--accent-blue);font-size:0.8rem;">${block.hash}</div>
+        </div>
+        <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;word-break:break-all;">
+          <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">PREVIOUS HASH</div>
+          <div style="color:var(--text-muted);font-size:0.8rem;">${block.previousHash}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;">
+            <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">TIMESTAMP</div>
+            <div>${new Date(block.timestamp).toLocaleString()}</div>
+          </div>
+          <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;">
+            <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">NONCE</div>
+            <div style="color:var(--accent-orange);">${block.nonce}</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg-secondary);padding:1rem;border-radius:8px;">
+        <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:0.75rem;">BLOCK DATA (JSON from MongoDB)</div>
+        <pre style="color:var(--accent-green);font-size:0.75rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all;">${JSON.stringify(block.data, null, 2)}</pre>
+      </div>
+      ${block.data.productId ? `
+        <div style="margin-top:1.5rem;text-align:center;">
+          <a href="track.html?id=${block.data.productId}" class="btn btn-primary">🔍 View Full Product History</a>
+        </div>` : ''}
+    </div>
+  `;
+  document.getElementById('blockModal').classList.add('active');
+}
+
+document.getElementById('blockModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('active');
+});
+
+init();
+</script>
+</body>
+</html>
